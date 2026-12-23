@@ -1,103 +1,39 @@
-# spec-reviewer — Claude Code Skill
+# spec-reviewer
 
 [English](./README.md)
 
-一个 Claude Code Skill，在你动笔写实现计划之前，先对 SDD 规格文档进行 **100 分制评审**，从 7 个维度打分，并给出有原文引用支撑的具体修改建议。
+一个按需使用的 Spec 需求质量与验收审查 Skill。识别容易造成返工的歧义、验收缺口和需求追溯问题，并给出有证据的修改建议。它不是工作流门禁。
 
----
+## 使用
 
-## 它能做什么
+在需要时主动提出，例如：
 
-读取你的 spec 文件，套用[可自定义的评分细则](./rubric.md)，生成一份结构化报告：
+- 「评审 `docs/spec.md`，并给出评分。」
+- 「快速审查这个设计文档，指出最大的风险。」
+- 「只审查这份 PRD 的验收标准。」
 
-- **分维度得分** — 7 个 SDD 质量维度各自打分
-- **问题清单** — 每条扣分都锚定 spec 中的原文引用，绝不凭空指责
-- **Top 3 优先级** — 按"能挽回的分数 × 修复难度"排序
-- **结论** — 直接告诉你：可以进入规划阶段、先按建议修订、还是重写
+完整评审采用可编辑的[百分制评分细则](./rubric.md)。局部评审不输出整体评分，除非你要求完整评审。每项问题包含严重程度、证据、影响和修改建议或待确认的问题。评分仅是启发式判断，并非经过校准的测量指标。
 
-这是一个**软质量门禁**：Claude 给出报告，你来决定下一步。
+## 与 Superpowers 配合
 
----
+Superpowers v7.1.0 已为完整项目提供 [Builder Check](https://github.com/obra/superpowers/blob/v7.1.0/skills/brainstorming/builder-check-prompt.md)。本 Skill 补充的是需求质量与验收审查，不重复承担计划或代码实施审查。
 
-## 在 Superpowers 工作流中的位置
+只有明确提出评审需求时才使用。创建、修改或批准 Spec 不再触发；不会阻塞 writing-plans、替代原有审批流程或自行改写 Spec。
 
-`spec-reviewer` 专为插入 [Superpowers](https://agentskills.io) 技能链设计，作为写完 spec、进入实现计划之前的必经环节：
-
-```
-superpowers:brainstorming
-        ↓
-  生成 docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md
-        ↓
-spec-reviewer          ← 本 Skill
-  对 spec 打分，输出报告
-        ↓
-superpowers:writing-plans
-        ↓
-superpowers:executing-plans
-```
-
-以下情况会自动触发：
-
-- 对话中刚写完或修改了 spec 文件（尤其是 `docs/superpowers/specs/` 下的文件）
-- 说出 "review my spec" / "评审一下 spec" / "给 spec 打分" / "score my design doc" 等
-
----
-
-## 7 个评分维度
-
-| # | 维度 | 满分 | 要点 |
-|---|---|---:|---|
-| 1 | 可测试性 | 20 | 成功标准能否被自动化验证 |
-| 2 | 边界完整性 | 20 | Non-Goals / 输入输出范围 / 边界情况是否覆盖 |
-| 3 | 问题导向 | 15 | "为什么"是否清晰，是否有用户故事和场景 |
-| 4 | 粒度适当性 | 15 | 是否避免实现细节，换技术栈仍然有效 |
-| 5 | 原子性 | 15 | 是否对应独立可验证的交付物，无隐式依赖 |
-| 6 | 同步稳定性 | 10 | 是否标注 owner / 版本 / 更新机制 |
-| 7 | 完整信息结构 | 5 | 是否包含 SDD 六要素 |
-
-权重可直接编辑 `rubric.md`，Skill 每次执行都会重读。
-
-**评级阈值：** A ≥ 90 · B ≥ 75 · C ≥ 60 · D < 60
-
----
-
-## 安装
+## 安装（Claude Code）
 
 ```bash
 git clone https://github.com/yanlinyi101/spec-reviewer-skill.git
-cp -r spec-reviewer-skill ~/.claude/skills/spec-reviewer
+mkdir -p ~/.claude/skills/spec-reviewer
+cp spec-reviewer-skill/{SKILL.md,rubric.md} ~/.claude/skills/spec-reviewer/
 ```
 
-Claude Code 会自动加载 `~/.claude/skills/` 下的所有 Skill，无需额外配置。
+升级时替换这两个运行文件即可。如果自定义工作流仍规定强制评审或引用旧 Prompt、模板，请同步删除；旧资源不再被使用。其他兼容 Agent Skill 的客户端可根据其安装方式加载这两个文件。
 
----
+## 文件
 
-## 文件结构
+- [SKILL.md](./SKILL.md)：触发条件、审查流程、报告格式。
+- [rubric.md](./rubric.md)：评分权重与评级阈值的唯一来源。
+- [中文示例](./examples/zh-CN/example.md)：示例评审与回归场景，不参与运行时加载。
 
-```
-spec-reviewer/
-  SKILL.md                          # Skill 定义，由 Claude Code 自动加载
-  README.md                         # 英文说明
-  README.zh-CN.md                   # 本文件（中文说明）
-  rubric.md                         # 分维度评分细则（可编辑权重）
-  examples/
-    en/example.md                   # 完整英文示例报告
-    zh-CN/example.md                # 完整中文示例报告
-  templates/
-    en/output_template.md           # 英文报告模板
-    zh-CN/output_template.md        # 中文报告模板
-  prompts/
-    system.md                       # 评分规则、铁律、常见错误
-    language_policy.md              # 输出语言检测规则
-    workflow.md                     # 执行流程与 spec 定位逻辑
-```
-
----
-
-## 核心原则
-
-- **有据可查** — 每条扣分必须引用 spec 原文，不发表无根据的意见
-- **评 WHAT，不评 HOW** — 惩罚 spec 里泄露的实现细节，而非缺少技术选型
-- **软门禁** — 结论是建议，不是阻塞
-- **可操作** — 每条问题都附带可直接复制粘贴的改写示例
-- **权重可调** — 编辑 `rubric.md` 即可调整各维度权重
+评审结论是建议，修改和推进由你决定。

@@ -1,41 +1,33 @@
 ---
 name: spec-reviewer
-description: "You MUST use this whenever a spec / design document has just been produced or edited (especially after the brainstorming skill writes a file under `docs/superpowers/specs/*-design.md`), and BEFORE invoking writing-plans or any implementation skill. Also trigger on phrases like 'review my spec', '评审 spec', '给 spec 打分', 'spec review', 'score my design doc', or whenever the user wants quality feedback on a SDD-style spec. Scores the spec on a 100-point scale across 7 SDD-derived dimensions and outputs concrete, evidence-backed revision suggestions."
+description: "Review or score a specification, requirements document, or design doc when the user explicitly requests a spec quality or acceptance-criteria audit (e.g. review my spec, score my design doc, 评审 spec, 给 spec 打分, 验收标准审查). Produce evidence-backed findings and a customizable quality score. Do not invoke merely because a spec was created, edited, approved, or is about to enter planning."
 ---
 
 # Spec Reviewer
 
-Score a Spec-Driven-Development (SDD) design document on a 100-point scale and return concrete, evidence-backed revision suggestions, so the user can decide what to fix before moving on to writing-plans / executing-plans.
+Provide an optional, read-only review of requirement quality. This is not a planning, implementation, or code-review skill. Never insert it as a workflow gate or silently change the spec.
 
-This is a **soft quality gate**. You produce a report; the user decides what to do with it. You do NOT silently rewrite the spec, and you do NOT block the workflow.
+## Review
 
-## When to Use
+1. Use the specified file or pasted text; otherwise use the unambiguous spec already in context. If the target is unclear, ask for it. Read the entire target and relevant supplied constraints; do not silently select the newest file.
+2. Read [rubric.md](rubric.md). Assess the requirements against the stated project size, risk, and stage. For a narrow audit, limit the findings to the requested scope and omit the overall score; for a full review, use the rubric.
+3. For each substantive issue, give its severity (Critical, Major, Minor), one primary dimension, evidence, consequence, and concrete proposed edit or decision question:
+   - **Present defect:** quote the exact passage and cite its section or line (only use actual line numbers).
+   - **Omission:** identify the affected requirement/section, what was checked and what needed information is absent. Do not fabricate a quote or penalize information absent from an unavailable external source.
+   - Respect confirmed technical constraints and design decisions. Flag unjustified restrictions only when they materially harm the outcome. Do not demand a tech stack, architecture, task breakdown, or generic checklist for its own sake.
+   - Never invent success thresholds, user intent, dependencies, or agreements. Label proposed values clearly and use placeholders or questions for unresolved decisions.
+4. For a full review, calculate the per-dimension scores, list every deduction once, and check that sums match the rubric. If the document is incomplete or inaccessible, explain the review limitation; do not issue a misleading overall score.
+5. Return the report in the language explicitly requested, otherwise the language of the user's request, otherwise the spec's main language. Preserve source quotations in the original language.
 
-**Use when:**
+## Report
 
-- A spec file has just been written or edited in this conversation (typically `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`)
-- The user explicitly asks to review / score / 评审 / 打分 a spec
-- About to enter writing-plans, but the spec has not been independently reviewed yet
-- The user pastes a spec inline and asks for feedback
+- **Spec & scope:** file/version or pasted text; any limitations.
+- **Score:** for full reviews only, a table of dimensions, scores and current maxima, total and grade. Scores are heuristic, not calibrated measurements.
+- **Findings:** most consequential first; include deduction where scored, with evidence, consequence, and suggested edit or question.
+- **Verdict:** recommend addressing material risks or proceeding. Let the user decide; never hide a Critical finding behind a high score, block the next workflow step, or create re-review loops.
 
-**Do NOT use when:**
+Critical = a credible risk of an unsafe, irreversible or contract-breaking outcome; Major = material uncertainty, acceptance gap or rework risk; Minor = limited consequence. Prioritize severity, then expected risk reduction relative to effort; do not repeat a separate Top 3 list if findings are already ranked.
 
-- The spec is still mid-draft inside an ongoing brainstorming dialogue (let brainstorming finish first)
-- The document is a research note, meeting minutes, or RFC discussion thread — not a SDD spec
-- The user only wants stylistic / wording polish (use a writing skill instead)
-- A review already ran on this version of the file in the same turn
+For a quick review, give only the relevant findings and recommendation; no full score unless requested. Do not review style, formatting, or implementation quality unless it materially affects requirement clarity.
 
-## Execution
-
-Read and follow these files in order:
-
-1. `prompts/workflow.md` — how to locate the spec and run the review process
-2. `prompts/system.md` — scoring rules, iron law, common mistakes
-3. `rubric.md` — per-dimension weights and check items (re-read on every run)
-4. `prompts/language_policy.md` — determine output language before writing the report
-5. `templates/` — use the matching language template for the final report
-
-## Reference
-
-- Example reports: `examples/en/example.md`, `examples/zh-CN/example.md`
-- Rubric: `rubric.md` (user-editable weights)
+Superpowers users may explicitly request this review at a convenient point, without changing its native Builder Check, approvals, or planning sequence. Do not run it as part of those steps by default.
